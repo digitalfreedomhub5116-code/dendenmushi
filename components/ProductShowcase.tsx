@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { IMAGES, PLACEHOLDERS } from '../constants';
 import { Info } from 'lucide-react';
@@ -13,8 +13,16 @@ export const ProductShowcase: React.FC = () => {
   const [customName, setCustomName] = useState("Pruthvi");
   const inputSectionRef = useRef<HTMLDivElement>(null);
   const [isHighlighted, setIsHighlighted] = useState(false);
+  
+  // Mobile check for lens
+  const [canHover, setCanHover] = useState(false);
+
+  useEffect(() => {
+    setCanHover(window.matchMedia('(hover: hover)').matches);
+  }, []);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!canHover) return;
     const rect = e.currentTarget.getBoundingClientRect();
     setCursor({
       x: e.clientX - rect.left,
@@ -29,7 +37,6 @@ export const ProductShowcase: React.FC = () => {
   };
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // Limit name length to prevent breaking layout
     if (e.target.value.length <= 12) {
       setCustomName(e.target.value);
     }
@@ -57,13 +64,13 @@ export const ProductShowcase: React.FC = () => {
     <section id="engrave-section" className="relative z-10 py-16 md:py-24 bg-white/50 backdrop-blur-sm border-t border-pirate-cream">
       <div className="container mx-auto px-4 max-w-6xl flex flex-col md:flex-row items-center gap-10 md:gap-16">
         
-        {/* Detail Image Area - Focused on Will of D */}
+        {/* Detail Image Area */}
         <div className="w-full md:w-[55%] order-2 md:order-1">
           <div className="relative">
             <div 
               className="relative w-full aspect-square rounded-full overflow-hidden cursor-crosshair group shadow-[0_20px_50px_-12px_rgba(0,0,0,0.2)] border-8 border-white bg-white"
-              onMouseEnter={() => setHovered(true)}
-              onMouseLeave={() => setHovered(false)}
+              onMouseEnter={() => canHover && setHovered(true)}
+              onMouseLeave={() => canHover && setHovered(false)}
               onMouseMove={handleMouseMove}
             >
               {/* Base Image */}
@@ -79,7 +86,7 @@ export const ProductShowcase: React.FC = () => {
                 <motion.div 
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-black/60 backdrop-blur-sm border border-pirate-gold/40 p-3 rounded-xl text-center shadow-xl"
+                  className="bg-black/60 md:backdrop-blur-sm border border-pirate-gold/40 p-3 rounded-xl text-center shadow-xl"
                 >
                   <p className="text-[8px] md:text-[10px] text-pirate-cream/80 font-sans uppercase tracking-[0.2em] mb-1">
                     Will of D. Passed on to
@@ -90,8 +97,8 @@ export const ProductShowcase: React.FC = () => {
                 </motion.div>
               </div>
               
-              {/* Lens Effect */}
-              {hovered && cursor.width > 0 && (
+              {/* Lens Effect - Only on Desktop */}
+              {hovered && canHover && cursor.width > 0 && (
                 <motion.div 
                   className="absolute border-4 border-pirate-gold bg-no-repeat pointer-events-none shadow-2xl z-20 bg-white"
                   style={{
@@ -108,13 +115,6 @@ export const ProductShowcase: React.FC = () => {
                   animate={{ scale: 1, opacity: 1 }}
                 />
               )}
-              
-              <div 
-                onClick={handleInspectClick}
-                className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-pirate-black/80 backdrop-blur-sm px-6 py-2 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-widest text-pirate-gold cursor-pointer transition-all duration-300 hover:scale-110 hover:bg-pirate-black z-30 shadow-lg"
-              >
-                Inspect the Base
-              </div>
             </div>
 
             {/* Decorative ring around image */}
@@ -136,9 +136,6 @@ export const ProductShowcase: React.FC = () => {
             </h3>
             <p className="text-gray-700 leading-loose text-base md:text-lg">
               Hidden on the base, you'll find the engraving <strong className="text-pirate-black">"Will of D."</strong> — a mark of quality reserved for those who dare to seek freedom.
-            </p>
-            <p className="text-gray-600 leading-loose mt-4 text-sm md:text-base">
-              Every curve of the Den Den Mushi speaker is crafted with intention. From the resin-cast shell that mimics the organic texture of the snail, to the metallic gold finish on the communicator dial. This isn't just a speaker; it's a testament to your journey.
             </p>
           </div>
 
@@ -164,10 +161,6 @@ export const ProductShowcase: React.FC = () => {
                   D. PIRATE
                 </span>
               </div>
-              <p className="text-xs text-gray-500 mt-3 flex items-center gap-2">
-                <Info size={14} /> 
-                Preview updates in real-time on the image. Max 12 chars.
-              </p>
             </div>
 
             <div>
@@ -178,7 +171,6 @@ export const ProductShowcase: React.FC = () => {
                    <span className="text-xs text-pirate-red font-bold line-through">₹4,999</span>
                  </div>
               </div>
-              {/* CTA Button */}
               <RubberButton 
                 variant="primary" 
                 className="w-full justify-center !text-lg md:!text-xl !py-4 md:!py-6 shadow-xl hover:shadow-2xl !rounded-2xl"

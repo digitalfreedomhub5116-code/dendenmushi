@@ -7,9 +7,25 @@ import { ImageWithFallback } from './ImageWithFallback';
 
 export const Hero: React.FC = () => {
   const { scrollY } = useScroll();
+  
+  // Only apply parallax on larger screens (roughly > 768px)
+  // We use a simple check; for true responsiveness, we'd use media queries, 
+  // but framer motion transforms run always unless conditioned.
+  // Here we keep the transform definition but will conditionally apply it in style.
   const y1 = useTransform(scrollY, [0, 500], [0, 100]);
   const y2 = useTransform(scrollY, [0, 500], [0, -100]);
   
+  const [isMobile, setIsMobile] = useState(true);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
   // Carousel State for Mobile & Desktop
   const [currentSlide, setCurrentSlide] = useState(0);
 
@@ -44,65 +60,34 @@ export const Hero: React.FC = () => {
   useEffect(() => {
       const timer = setInterval(() => {
           setCurrentSlide((prev) => (prev + 1) % carouselData.length);
-      }, 3000); // 3 seconds per slide
+      }, 3000); 
       return () => clearInterval(timer);
   }, []);
 
-  // Staggered container for text elements
   const containerVariants: Variants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.2, // Increased stagger slightly
+        staggerChildren: 0.2,
         delayChildren: 0.3,
       },
     },
   };
 
-  // Standard text reveal - playful but controlled
   const textRevealVariants: Variants = {
-    hidden: { 
-      opacity: 0, 
-      y: 30, 
-      rotate: -5,
-      scale: 0.95
-    },
+    hidden: { opacity: 0, y: 30 },
     visible: { 
-      opacity: 1, 
-      y: 0, 
-      rotate: 0,
-      scale: 1,
-      transition: { 
-        type: "spring", 
-        stiffness: 120, 
-        damping: 14, 
-      }
+      opacity: 1, y: 0,
+      transition: { type: "spring", stiffness: 100, damping: 20 }
     },
   };
 
-  // "LIBERATION" specific variant - pronounced wobble, delay, and impact
   const liberationVariants: Variants = {
-    hidden: { 
-      opacity: 0, 
-      scale: 0.2, 
-      rotate: 15, 
-      y: 60,
-      filter: "blur(12px)" 
-    },
+    hidden: { opacity: 0, scale: 0.8, y: 20 },
     visible: { 
-      opacity: 1, 
-      scale: 1, 
-      rotate: 0,
-      y: 0,
-      filter: "blur(0px)",
-      transition: { 
-        type: "spring", 
-        stiffness: 400, // High stiffness for strong rebound
-        damping: 6,     // Low damping for extended wobble
-        mass: 2.5,      // Heavy mass for momentum
-        delay: 0.4      // Distinct delay to separate from "THE DRUMS OF"
-      }
+      opacity: 1, scale: 1, y: 0,
+      transition: { type: "spring", stiffness: 200, damping: 10, delay: 0.4 }
     },
   };
 
@@ -119,7 +104,7 @@ export const Hero: React.FC = () => {
         
         {/* Left Content */}
         <motion.div 
-          style={{ y: y1 }}
+          style={{ y: isMobile ? 0 : y1 }}
           className="text-left space-y-6 relative z-20 pr-6 pl-10"
           initial="hidden"
           animate="visible"
@@ -142,14 +127,6 @@ export const Hero: React.FC = () => {
                <motion.div variants={liberationVariants} className="text-8xl text-transparent bg-clip-text bg-gradient-to-r from-pirate-gold to-yellow-600 drop-shadow-sm py-2 origin-center">
                  LIBERATION
                </motion.div>
-               
-               {/* Impact Ripple Effect behind text */}
-               <motion.div 
-                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] border-2 border-pirate-gold/30 rounded-full -z-10"
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: [0, 1, 0], scale: 1.5 }}
-                  transition={{ duration: 1.5, delay: 1.2, repeat: Infinity, repeatDelay: 2 }}
-               />
             </div>
             
             <motion.div variants={textRevealVariants} className="text-6xl">
@@ -174,47 +151,41 @@ export const Hero: React.FC = () => {
         {/* Right Content - Floating Product Carousel */}
         <div className="relative flex justify-center items-center h-auto">
           <motion.div
-            style={{ y: y2 }}
+            style={{ y: isMobile ? 0 : y2 }}
             className="relative w-full max-w-2xl aspect-square flex items-center justify-center"
-            initial={{ opacity: 0, scale: 0.8 }}
+            initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
+            transition={{ duration: 0.8 }}
           >
-            {/* Rotating Gear 5 Aura Ring - Outer */}
+            {/* Optimized Rotating Rings - Removed Dashed Borders for performance */}
             <motion.div 
-              className="absolute inset-0 m-auto w-[115%] h-[115%] border-[2px] border-pirate-black/10 rounded-full border-dashed"
+              className="absolute inset-0 m-auto w-[115%] h-[115%] border border-pirate-black/10 rounded-full"
               animate={{ rotate: 360 }}
+              transition={{ duration: 40, ease: "linear", repeat: Infinity }}
+            />
+             <motion.div 
+              className="absolute inset-0 m-auto w-[95%] h-[95%] border border-pirate-gold/30 rounded-full"
+              animate={{ rotate: -360 }}
               transition={{ duration: 30, ease: "linear", repeat: Infinity }}
             />
             
-             {/* Rotating Gear 5 Aura Ring - Inner */}
-             <motion.div 
-              className="absolute inset-0 m-auto w-[95%] h-[95%] border-[2px] border-pirate-gold/30 rounded-full border-dotted"
-              animate={{ rotate: -360 }}
-              transition={{ duration: 20, ease: "linear", repeat: Infinity }}
-            />
-            
-            {/* Background Glow */}
-            <motion.div 
-              className="absolute inset-0 bg-gradient-radial from-pirate-gold/20 to-transparent rounded-full blur-3xl"
-              animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }}
-              transition={{ duration: 4, repeat: Infinity }}
-            />
+            {/* Static background glow instead of animated radial */}
+            <div className="absolute inset-0 bg-pirate-gold/10 rounded-full blur-3xl transform scale-90" />
             
             {/* Main Product Image Carousel */}
             <motion.div
-              animate={{ y: [-15, 15, -15] }}
+              animate={isMobile ? {} : { y: [-10, 10, -10] }}
               transition={{ duration: 6, ease: "easeInOut", repeat: Infinity }}
               className="relative z-10 w-full h-full p-6"
             >
-               <div className="relative w-full h-full rounded-[3rem] overflow-hidden shadow-2xl border-4 border-white/20 bg-white/5 backdrop-blur-sm ring-1 ring-pirate-gold/30">
+               <div className="relative w-full h-full rounded-[3rem] overflow-hidden shadow-2xl border-4 border-white/20 bg-white/5 ring-1 ring-pirate-gold/30">
                   <AnimatePresence mode="wait">
                     <motion.div
                         key={currentSlide}
-                        initial={{ opacity: 0, scale: 1.1 }}
-                        animate={{ opacity: 1, scale: 1 }}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.8 }}
+                        transition={{ duration: 0.5 }}
                         className="absolute inset-0"
                     >
                         <ImageWithFallback 
@@ -225,38 +196,7 @@ export const Hero: React.FC = () => {
                         />
                     </motion.div>
                   </AnimatePresence>
-                  
-                  {/* Subtle shine overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent pointer-events-none" />
                </div>
-            </motion.div>
-
-            {/* Floating 'Bounty' Element */}
-            <motion.div
-              className="absolute top-0 -right-4 bg-white/90 backdrop-blur-md p-4 rounded-xl shadow-xl border border-pirate-gold/20 z-20"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ 
-                opacity: 1, 
-                x: 0,
-                y: [10, -10, 10], 
-                rotate: [0, 5, 0] 
-              }}
-              transition={{ 
-                opacity: { delay: 1, duration: 0.5 },
-                x: { delay: 1, duration: 0.5 },
-                y: { duration: 5, repeat: Infinity, ease: "easeInOut" },
-                rotate: { duration: 5, repeat: Infinity, ease: "easeInOut" }
-              }}
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-pirate-black rounded-full flex items-center justify-center">
-                  <span className="text-pirate-gold text-xl font-bold">₹</span>
-                </div>
-                <div>
-                  <span className="block font-serif font-bold text-xl text-pirate-black leading-none">2,199</span>
-                  <span className="block text-[10px] text-gray-500 font-sans uppercase tracking-widest">Berry Bountiful Sound</span>
-                </div>
-              </div>
             </motion.div>
           </motion.div>
         </div>
@@ -270,16 +210,13 @@ export const Hero: React.FC = () => {
              <AnimatePresence mode='wait'>
                  <motion.div
                     key={currentSlide}
-                    initial={{ opacity: 0, x: 50 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -50 }}
-                    transition={{ duration: 0.5 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.4 }}
                     className="absolute inset-0"
                  >
-                     <div className="relative w-full h-full rounded-[2.5rem] overflow-hidden shadow-2xl border border-white/10 bg-pirate-black/5">
-                        {/* Background Aura */}
-                        <div className="absolute inset-0 bg-gradient-radial from-pirate-gold/10 to-transparent opacity-60" />
-                        
+                     <div className="relative w-full h-full rounded-[2.5rem] overflow-hidden shadow-xl border border-white/10 bg-pirate-black/5">
                         <ImageWithFallback 
                             src={carouselData[currentSlide].image} 
                             fallbackSrc={PLACEHOLDERS.hero}
@@ -296,12 +233,12 @@ export const Hero: React.FC = () => {
              <AnimatePresence mode='wait'>
                  <motion.div
                     key={currentSlide}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.3 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
                  >
-                     <h2 className="font-serif font-black text-3xl text-pirate-black mb-2 uppercase leading-none">
+                     <h2 className="font-serif font-black text-2xl text-pirate-black mb-2 uppercase leading-none">
                          {carouselData[currentSlide].title}
                      </h2>
                      <p className="font-sans text-gray-600 text-sm leading-relaxed max-w-xs mx-auto">
@@ -327,21 +264,6 @@ export const Hero: React.FC = () => {
              Claim Yours
          </RubberButton>
       </div>
-      
-      {/* Scroll Indicator (Desktop Only) */}
-      <motion.div 
-        className="absolute bottom-6 md:bottom-10 left-1/2 -translate-x-1/2 hidden md:block"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1, y: [0, 10, 0] }}
-        transition={{ 
-          opacity: { delay: 1.5, duration: 0.5 },
-          y: { duration: 2, repeat: Infinity } 
-        }}
-      >
-        <div className="w-6 h-10 border-2 border-pirate-black/30 rounded-full flex justify-center p-1">
-          <div className="w-1 h-2 bg-pirate-black/50 rounded-full" />
-        </div>
-      </motion.div>
     </section>
   );
 };

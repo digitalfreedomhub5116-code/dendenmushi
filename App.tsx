@@ -15,10 +15,10 @@ const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<'home' | 'contact'>('home');
 
   useEffect(() => {
-    // Simulate asset loading
+    // Simulate asset loading - reduced time for better UX
     const timer = setTimeout(() => {
       setLoading(false);
-    }, 2500);
+    }, 1500);
     return () => clearTimeout(timer);
   }, []);
 
@@ -26,7 +26,6 @@ const App: React.FC = () => {
     setCurrentView(view);
     
     if (sectionId) {
-      // Allow time for view transition/rendering if switching views
       setTimeout(() => {
         const element = document.getElementById(sectionId);
         if (element) {
@@ -46,7 +45,7 @@ const App: React.FC = () => {
             key="loader"
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.5 }}
             className="fixed inset-0 z-50"
           >
             <Loader />
@@ -63,7 +62,7 @@ const App: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.4 }}
           >
             <Hero />
             <div className="relative z-10 space-y-20 pb-20">
@@ -77,7 +76,7 @@ const App: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.4 }}
           >
             <ContactPage />
           </motion.div>
